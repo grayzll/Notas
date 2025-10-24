@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #000000;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: white;
+    }
+
+    input.title-input {
+      width: 100%;
+      font-size: 1.5em;
+      font-weight: bold;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 60vh;
+      font-size: 2em;
+      padding: 10px;
+      border: 1px solid #3e3e3e;
+      border-radius: 6px;
+      resize: vertical;
+      background-color: #262831; 
+      color: rgb(255, 255, 255); 
+    }
+
+    input.title-input:focus,
+    textarea:focus {
+      outline: none;
+      border: 1px solid #888;
+    }
+
+    .back-btn {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #1e2734;
+      color: rgb(255, 255, 255);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    
+    .symbol-toolbar {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+
+    .toggle-btn {
+      background: #2f2f2f;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      font-size: 1.2em;
+      margin-right: 5px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .toggle-btn:hover {
+      background-color: #444;
+    }
+
+    .symbol-buttons {
+      margin: 10px 0;
+    }
+
+    .symbol-buttons button {
+      margin: 3px;
+      padding: 5px 10px;
+      font-size: 1.1em;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+
+    .back-btn:hover {
+      background: #3a3d4d;
+    }
+
+    .symbol-section {
+      margin: 10px 0;
+    }
+
+    .toggle {
+      cursor: pointer;
+      color: #0066cc;
+      text-decoration: underline;
+      margin-top: 10px;
+      display: inline-block;
+    }
+
+    .oculto {
+      display: none;
+    }
+
+
+  </style>
+</head>
+<body>
+
+  <h1 id="tituloHeader">Ver Nota</h1>
+
+  <input type="text" id="titulo" class="oculto" />
+
+  <div class="symbol-toolbar">
+    <button class="toggle-btn" onclick="toggleLogicos()">∀</button>
+    <button class="toggle-btn" onclick="toggleJapones()">あ</button>
+    <button class="toggle-btn" onclick="toggleGriego()">α</button>
+
+
+    <select id="fontSizeSelect" class="toggle-btn" onchange="cambiarTamanoLetra()">
+      <option value="6px">6</option>
+      <option value="8px">8</option>
+      <option value="10px">10</option>
+      <option value="12px">12</option>
+      <option value="14px">14</option>
+      <option value="16px">16</option>
+      <option value="18px">18</option>
+      <option value="20px">20</option>
+      <option value="22px">22</option>
+      <option value="24px" selected>24</option>
+      <option value="26px">26</option>
+      <option value="28px">28</option>
+      <option value="30px">30</option>
+      <option value="32px">32</option>
+      <option value="34px">34</option>
+      <option value="36px">36</option>
+    </select>
+
+    <div id="simbolos-logicos" class="symbol-buttons hidden">
+      <button onclick="insertarSimbolo('~')">~</button>
+      <button onclick="insertarSimbolo('&')">&</button>
+      <button onclick="insertarSimbolo('¬')">¬</button>
+      <button onclick="insertarSimbolo('∧')">∧</button>
+      <button onclick="insertarSimbolo('∨')">∨</button>
+      <button onclick="insertarSimbolo('⨇')">⨇</button>
+      <button onclick="insertarSimbolo('⨈')">⨈</button>
+      <button onclick="insertarSimbolo('→')">→</button>
+      <button onclick="insertarSimbolo('↔')">↔</button>
+      <button onclick="insertarSimbolo('∀')">∀</button>
+      <button onclick="insertarSimbolo('∃')">∃</button>
+      <button onclick="insertarSimbolo('⊥')">⊥</button>
+      <button onclick="insertarSimbolo('⊤')">⊤</button>
+      <button onclick="insertarSimbolo('⊢')">⊢</button>
+      <button onclick="insertarSimbolo('⊨')">⊨</button>
+      <button onclick="insertarSimbolo('⊬')">⊬</button>
+      <button onclick="insertarSimbolo('⊭')">⊭</button>
+      <button onclick="insertarSimbolo('⥽')">⥽</button>
+      <button onclick="insertarSimbolo('∞')">∞</button>
+      <button onclick="insertarSimbolo('≡')">≡</button>
+    </div>
+
+    <div id="simbolos-japoneses" class="symbol-buttons hidden"></div>
+    <div id="simbolos-griegos" class="symbol-buttons hidden"></div>
+
+  </div>
+
+  <textarea id="contenido"></textarea>
+
+  <button class="back-btn" onclick="volver()">Volver</button>
+
+  <script>
+    const notaData = JSON.parse(sessionStorage.getItem("notaActual"));
+    if (!notaData) {
+      alert("No se pudo cargar la nota.");
+      window.location.href = "documents.html";
+    }
+
+    const { drawer, index } = notaData;
+    let notas = JSON.parse(localStorage.getItem(drawer)) || [];
+
+    if (!notas[index]) {
+      alert("Nota no encontrada.");
+      window.location.href = "documents.html";
+    }
+
+    const tituloInput = document.getElementById("titulo");
+    const contenidoTextarea = document.getElementById("contenido");
+
+    tituloInput.value = notas[index].titulo || "";
+    contenidoTextarea.value = notas[index].contenido || "";
+    document.getElementById("tituloHeader").textContent = notas[index].titulo || "Nota";
+    const tamanoGuardado = localStorage.getItem("tamanoLetra") || "24px";
+    contenidoTextarea.style.fontSize = tamanoGuardado;
+    let textarea = document.getElementById("contenido");
+    let resizeObserver = new ResizeObserver(entries => {
+      for (let entry of entries) {
+        localStorage.setItem("textareaHeight", textarea.offsetHeight);
+      }
+    });
+    resizeObserver.observe(textarea);
+
+    const alturaGuardada = localStorage.getItem("textareaHeight");
+    if (alturaGuardada) {
+      textarea.style.height = `${alturaGuardada}px`;
+    }
+
+    document.getElementById("fontSizeSelect").value = tamanoGuardado;
+
+    tituloInput.removeAttribute("readonly");
+    contenidoTextarea.removeAttribute("readonly");
+
+    contenidoTextarea.addEventListener("input", () => {
+      notas[index].contenido = contenidoTextarea.value;
+      guardar();
+    });
+
+    function guardar() {
+      localStorage.setItem(drawer, JSON.stringify(notas));
+      localStorage.setItem("tamanoLetra", document.getElementById("fontSizeSelect").value);
+    }
+
+    function volver() {
+      window.location.href = `documents.html?drawer=${encodeURIComponent(drawer)}`;
+    }
+
+    function insertarSimbolo(simbolo) {
+      const textarea = document.getElementById('contenido');
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const text = textarea.value;
+      textarea.value = text.substring(0, start) + simbolo + text.substring(end);
+      textarea.selectionStart = textarea.selectionEnd = start + simbolo.length;
+      textarea.focus();
+      notas[index].contenido = textarea.value;
+      guardar();
+    }
+
+    
+
+    function toggleJapones() {
+      const logicos = document.getElementById("simbolos-logicos");
+      const japoneses = document.getElementById("simbolos-japoneses");
+      const griegos = document.getElementById("simbolos-griegos");
+
+      if (!logicos.classList.contains("hidden")) logicos.classList.add("hidden");
+      if (!griegos.classList.contains("hidden")) griegos.classList.add("hidden");
+
+      japoneses.classList.toggle("hidden");
+
+      if (japoneses.children.length > 0) return;
+
+      const hiragana = [
+        'あ','い','う','え','お',
+        'か','き','く','け','こ',
+        'さ','し','す','せ','そ',
+        'た','ち','つ','て','と',
+        'な','に','ぬ','ね','の',
+        'は','ひ','ふ','へ','ほ',
+        'ま','み','む','め','も',
+        'や','ゆ','よ','ょ','っ',
+        'ら','り','る','れ','ろ',
+        'わ','を','ん','ゃ','ゅ',
+        'が','ぎ','ぐ','げ','ご',
+        'ざ','じ','ず','ぜ','ぞ',
+        'だ','ぢ','づ','で','ど',
+        'ば','び','ぶ','べ','ぼ',
+        'ぱ','ぴ','ぷ','ぺ','ぽ',
+        'ぁ','ぃ','ぅ','ぇ','ぉ',
+      ];
+
+      hiragana.forEach(s => {
+        const btn = document.createElement("button");
+        btn.textContent = s;
+        btn.onclick = () => insertarSimbolo(s);
+        japoneses.appendChild(btn);
+      });
+    }
+
+    function toggleLogicos() {
+      const logicos = document.getElementById("simbolos-logicos");
+      const japoneses = document.getElementById("simbolos-japoneses");
+      const griegos = document.getElementById("simbolos-griegos");
+
+      if (!japoneses.classList.contains("hidden")) japoneses.classList.add("hidden");
+      if (!griegos.classList.contains("hidden")) griegos.classList.add("hidden");
+
+      logicos.classList.toggle("hidden");
+    }
+
+    function toggleGriego() {
+      const logicos = document.getElementById("simbolos-logicos");
+      const japoneses = document.getElementById("simbolos-japoneses");
+      const griegos = document.getElementById("simbolos-griegos");
+
+      if (!logicos.classList.contains("hidden")) logicos.classList.add("hidden");
+      if (!japoneses.classList.contains("hidden")) japoneses.classList.add("hidden");
+
+      griegos.classList.toggle("hidden");
+
+      if (griegos.children.length > 0) return;
+
+      const letrasGriegas = [
+        'α','β','γ','δ','ε','ζ','η','θ','ι','κ','λ','μ','ξ','ο','π','ρ','σ','ς','τ','υ','φ','χ','ψ','ω','Γ','Δ','Ε','Θ','Ξ','Ο','Π','Σ','Φ','Ψ','Ω'
+      ];
+
+      letrasGriegas.forEach(s => {
+        const btn = document.createElement("button");
+        btn.textContent = s;
+        btn.onclick = () => insertarSimbolo(s);
+        griegos.appendChild(btn);
+      });
+    }
+
+
+    function cambiarTamanoLetra() {
+      const select = document.getElementById("fontSizeSelect");
+      const nuevoTamano = select.value;
+      document.getElementById("contenido").style.fontSize = nuevoTamano;
+      guardar(); 
+    }
+
+
+
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Notas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: sans-serif;
+      background-color: #050404;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .button-bar { /* Barra de botones */
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px;
+    }
+
+    .button-bar button {
+      padding: 10px 20px;
+      border: none;
+      background: #1c1c23;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .button-bar button:hover {
+      background: #3a3d4d;
+    }
+
+    .note-list {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .note { /* Contenedor de nota */
+      background: #262831;
+      border: 4px solid #000000;
+      border-radius: 6px;
+      padding: 10px 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .note-title {
+      font-weight: bold;
+      cursor: pointer;
+      flex-grow: 1;
+      color: white;
+    }
+
+    .note-title:hover {
+      color: #ab5806;
+    }
+
+    .note-actions button {
+      margin-left: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .drawer-content { /* Espacio de contenido en Renombrar*/
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(27, 33, 43, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .drawer-content.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .content-box {
+      background: rgb(0, 0, 0);
+      padding: 20px;
+      border-radius: 10px;
+      width: 45%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: bold;
+      background: none;
+      border: none;
+    }
+
+    .empty-message {
+      text-align: center;
+      margin: 20px 0;
+      color: #666;
+    }
+
+    .create-btn {
+      display: block;
+      margin: 0 auto;
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #1e2734;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .create-btn:hover {
+      background: #2b303f;
+    }
+
+  </style>
+</head>
+<body>
+  
+  <h1 id="drawerTitle" style="color: white;">Documentos</h1>
+
+
+
+  <div class="note-list" id="noteList">
+  </div>
+
+  <div class="button-bar">
+    <button onclick="volverAlMenu()">Volver</button>
+    <button onclick="crearNota()">➕Nueva nota</button>
+  </div>
+
+  <div class="drawer-content" id="renameModal">
+    <div class="content-box">
+      <button class="close-btn" onclick="cancelarRenombrar()">&times;</button>
+      <h2 style="margin-top: 0; color: white;">Renombrar</h2>
+      <input type="text" id="renameInput" maxlength="49" style="width: 100%; padding: 10px; font-size: 16px; margin-bottom: 10px;">
+      <div style="display: flex; justify-content: center; gap: 10px;">
+        <button class="create-btn" onclick="confirmarRenombrar()">Renombrar</button>
+        <button class="create-btn" style="background-color: #3c3940;" onclick="cancelarRenombrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let drawerName = new URLSearchParams(window.location.search).get('drawer');
+    document.getElementById("drawerTitle").textContent = `${drawerName}`;
+
+    let notas = JSON.parse(localStorage.getItem(drawerName)) || [];
+
+    function renderNotas() {
+      const noteList = document.getElementById("noteList");
+      noteList.innerHTML = "";
+
+      if (notas.length === 0) {
+        noteList.innerHTML = "<p style='text-align: center; color: #777;'>No hay notas.</p>";
+        return;
+      }
+
+      notas.forEach((nota, index) => {
+        const noteDiv = document.createElement("div");
+        noteDiv.className = "note";
+
+        const title = document.createElement("div");
+        title.className = "note-title";
+        title.textContent = nota.titulo || `Nota ${index + 1}`;
+        title.onclick = () => abrirNota(index);
+
+        const actions = document.createElement("div");
+        actions.className = "note-actions";
+
+        const renameBtn = document.createElement("button");
+        renameBtn.textContent = "✒️";
+        renameBtn.title = "Renombrar";
+        renameBtn.onclick = (event) => {
+          event.stopPropagation();
+          renombrarNota(index);
+        };
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "🗑️";
+        deleteBtn.title = "Eliminar";
+        deleteBtn.onclick = (event) => {
+          event.stopPropagation();
+          eliminarNota(index);
+        };
+
+        actions.appendChild(renameBtn);
+        actions.appendChild(deleteBtn);
+
+        noteDiv.appendChild(title);
+        noteDiv.appendChild(actions);
+        noteList.appendChild(noteDiv);
+
+      });
+    }
+
+    function crearNota() {
+      const nuevaNota = {
+        titulo: `Nota ${notas.length + 1}`,
+        contenido: "",
+        fecha: new Date().toISOString()
+      };
+      notas.push(nuevaNota);
+      guardarNotas();
+      renderNotas();
+    }
+
+    function eliminarNota(index) {
+      if (confirm(`¿Eliminar "${notas[index].titulo}"?`)) {
+        notas.splice(index, 1);
+        guardarNotas();
+        renderNotas();
+      }
+    }
+
+    let indiceARenombrar = null;
+
+    function renombrarNota(index) {
+      indiceARenombrar = index;
+      const renameModal = document.getElementById("renameModal");
+      const renameInput = document.getElementById("renameInput");
+      renameInput.value = notas[index].titulo;
+      renameModal.classList.add("active");
+      setTimeout(() => {
+        renameInput.focus();
+        renameInput.select();
+      }, 10);
+
+    }
+
+    function confirmarRenombrar() {
+      const nuevoNombre = document.getElementById("renameInput").value.trim();
+      if (nuevoNombre !== "") {
+        notas[indiceARenombrar].titulo = nuevoNombre;
+        guardarNotas();
+        renderNotas();
+      }
+      cancelarRenombrar();
+    }
+
+    function cancelarRenombrar() {
+      document.getElementById("renameModal").classList.remove("active");
+      indiceARenombrar = null;
+    }
+
+
+    function abrirNota(index) {
+      const nota = notas[index];
+      sessionStorage.setItem("notaActual", JSON.stringify({ drawer: drawerName, index }));
+      window.location.href = "note-view.html";
+    }
+
+    function guardarNotas() {
+      localStorage.setItem(drawerName, JSON.stringify(notas));
+    }
+
+    function volverAlMenu() {
+      window.location.href = "menu.html";
+    }
+
+    renderNotas();
+  </script>
+</body>
+</html>

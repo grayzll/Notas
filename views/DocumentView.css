@@ -1,0 +1,23 @@
+.document-view {
+  padding: 2rem;
+  max-width: 800px;
+  margin: auto;
+}
+
+.document-content {
+  margin-top: 2rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  font-size: 1.1rem;
+}
+
+.back-link {
+  display: block;
+  margin-bottom: 1rem;
+  color: #007acc;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,29 @@
+.drawer-view {
+  padding: 2rem;
+  max-width: 800px;
+  margin: auto;
+}
+
+.documents-container {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.note-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.note-preview {
+  border: 1px solid #ddd;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: #fefefe;
+  transition: box-shadow 0.2s ease;
+}
+
+.note-preview:hover {
+  box-shadow: 0 0 8px rgba(0,0,0,0.1);
+}
